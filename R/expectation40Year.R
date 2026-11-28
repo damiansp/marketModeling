@@ -287,7 +287,7 @@ q.to.percent.in <- function(q) {
 		pct.in <- 0.5 * sin(2*pi*(q - 0.25)) + 0.5
 	} else {
 		cat('100% of portfolio in. Percent of savings in:\n')
-		pct.in <- -(1 - (0.5 * sin(2*pi*(q - 0.25)) + 0.5))
+		pct.in <-  1 + (1 - (0.5 * sin(2*pi*(q - 0.25)) + 0.5))
 	}
 	pct.in
 }

@@ -18,15 +18,15 @@ from transacting import TransactionDeterminer
 MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][1]
 
 # Daily inputs:
-FID_VALUE =   268154  # [261288, 317208]
-ET_VALUE =    239414  # [227110, 237437]
+FID_VALUE =   283934  # [261288, 317208]
+ET_VALUE =    241218  # [227110, 241218]
 SCHWAB_VALUE = 34947  # [ 33814,  36901]
-SIM1_VALUE =  201343
-SIM2_VALUE =  154262
-SIM3_VALUE =  160060
-SIM4_VALUE =  207849
-SIM5_VALUE =  205844
-DM_VALUE   =   67514  # [ 53420,  70106] 66989 soy
+SIM1_VALUE =  204266
+SIM2_VALUE =  174022
+SIM3_VALUE =  169555
+SIM4_VALUE =  212009
+SIM5_VALUE =  232129
+DM_VALUE   =   68146  # [ 53420,  70106] 66989 soy
 BEST_SIM = 4  # update daily
 SECOND_BEST_SIM = 1
 # n weeks needed: 0 / 37 days - shrink 1 if new; expand 2 if same (or 2nd)
