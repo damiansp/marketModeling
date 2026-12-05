@@ -18,35 +18,35 @@ from transacting import TransactionDeterminer
 MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][1]
 
 # Daily inputs:
-FID_VALUE =   283934  # [261288, 317208]
-ET_VALUE =    241218  # [227110, 241218]
+FID_VALUE =   288740  # [261288, 317208]
+ET_VALUE =    243254  # [227110, 243254]
 SCHWAB_VALUE = 34947  # [ 33814,  36901]
-SIM1_VALUE =  204266
-SIM2_VALUE =  174022
-SIM3_VALUE =  169555
-SIM4_VALUE =  212009
-SIM5_VALUE =  232129
-DM_VALUE   =   68146  # [ 53420,  70106] 66989 soy
-BEST_SIM = 4  # update daily
-SECOND_BEST_SIM = 1
-# n weeks needed: 0 / 37 days - shrink 1 if new; expand 2 if same (or 2nd)
+SIM1_VALUE =  205877
+SIM2_VALUE =  183870
+SIM3_VALUE =  168364
+SIM4_VALUE =  214868
+SIM5_VALUE =  240793
+DM_VALUE   =   68250  # [ 53420,  70106] 66989 soy
+BEST_SIM = 5  # update daily
+SECOND_BEST_SIM = 4
+# n weeks needed: 5 / 37 days - shrink 1 if new; expand 2 if same (or 2nd)
 # min 30 days
 #      1st 2nd 3rd
-#      3   2    1     #  points
-# 1 -  0   0    0 wk  #  since other
-# 2 -  0   0    0 wk
-# 3 -  0   0    0 wk
-# 4 -  0   0    0 wk
-# 5 -  0   0    0 wk
+#      3   2   1     #  points
+# 1 -  1   0   4 wk  #  since other
+# 2 -  0   0   0 wk
+# 3 -  0   0   0 wk
+# 4 -  0   5   0 wk
+# 5 -  4   0   1 wk
 '''
 w <- c(3, 2, 1)
-M <- matrix(c(0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0), nrow=5)
+M <- matrix(c(1,0,0,0,4, 0,0,0,5,0, 4,0,0,0,1), nrow=5)
 M %*% w
 '''
 
 
 #                     mine,   sp,     nas,    dow,    rus
-fracs     = np.array([  1,       1,      1,     1,    1])
+fracs     = np.array([0.9999, 1.0000, 1.0000, 1.0000, 1.0000])
 f_weights = np.array([0.3,    0.25,   0.25,   0.1,    0.1])
 #THUMB_FRAC = 0.47  # 1 = no thumb (current min: 50, current max: 88)
 base_frac_in = np.dot(fracs, f_weights)
