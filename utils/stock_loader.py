@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-import sys
 
 from curl_cffi import requests
 import numpy as np
@@ -7,9 +6,8 @@ import pandas as pd
 from twelvedata import TDClient
 #import yfinance as yf
 
+from . import price_cache
 from .utils import td2yf
-sys.path.append('..')
-import yf_clone.yfinance as yf
 
 TODAY = datetime.now().date()
 session = requests.Session(impersonate='chrome')
@@ -77,7 +75,7 @@ class Loader:
     def _download_from_api(self):
         if self.api == 'yf':
             df = (
-                yf
+                price_cache
                 .download(
                     self.symbols,
                     start=self.start,

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 #import yfinance as yf
 sys.path.append('..')
-import yf_clone.yfinance as yf
+from utils import price_cache
 
 from mod_utils import red
 
@@ -63,8 +63,9 @@ def get_best_stocks(outpath, manual_symbols=None):
     attempt = 0
     throttle_seconds = THROTTLE_S
     while n == 0:
+        fetching = bool(price_cache.missing(final_candidates))
         data = (
-            yf
+            price_cache
             .download(
                 final_candidates,
                 start=pd.to_datetime(START, utc=True),
@@ -75,12 +76,14 @@ def get_best_stocks(outpath, manual_symbols=None):
         data = data.sort_index()
         n = len(data)
         attempt += 1
-        sleep(int(round(throttle_seconds)))
+        if fetching:
+            sleep(int(round(throttle_seconds)))
         throttle_seconds *= 2.22
         if attempt > MAX_ATTEMPTS:
             print(red(f'\n\n{MAX_ATTEMPTS} failed attempts. Aborting.\n\n'))
             return None
-    sleep(THROTTLE_S)
+    if fetching:
+        sleep(THROTTLE_S)
     return data
 
     
@@ -143,8 +146,9 @@ def download_data(symbols):
         attempt = 0
         throttle_seconds = THROTTLE_S
         while n == 0:
+            fetching = bool(price_cache.missing(symbols))
             data = (
-                yf
+                price_cache
                 .download(
                     symbols,
                     start=pd.to_datetime(START, utc=True),
@@ -155,7 +159,8 @@ def download_data(symbols):
             data = data.sort_index()
             n = len(data)
             attempt += 1
-            sleep(throttle_seconds)
+            if fetching:
+                sleep(throttle_seconds)
             throttle_seconds *= 2
             if attempt > MAX_ATTEMPTS:
                 print(
@@ -163,7 +168,8 @@ def download_data(symbols):
                         f'\n\n{symbols[0]}-{symbols[-1]}: {MAX_ATTEMPTS} '
                         f'failed attempts. Aborting.\n\n'))
                 return None
-        sleep(THROTTLE_S)
+        if fetching:
+            sleep(THROTTLE_S)
         # drop any cols that are ALL null
         data = data.loc[:, data.isnull().sum() < len(data)]
         print(red(f'{symbols[0]}-{symbols[-1]} (days, stocks): {data.shape}'))

@@ -15,7 +15,7 @@ from stock_metrics_calculating import StockMetricsCalculator
 from transacting import TransactionDeterminer
 
 
-MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][-1]
+MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][1]
 
 # Daily inputs:
 FID_VALUE =   291632  # [261288, 317208]
@@ -443,7 +443,7 @@ def update_quadratic_scaling(scaling):
         negpos = scaling['negpos']
         flip = np.random.choice([True, False], p=[0.1, 0.9])
         if flip:
-            negpos * -1
+            negpos *= -1
         center = round(np.random.normal(scaling['center'], scale=0.1), 4)
     return {'method': 'quadratic', 'negpos': negpos, 'center': center}
                        

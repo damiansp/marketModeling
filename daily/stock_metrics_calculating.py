@@ -5,7 +5,8 @@ from curl_cffi import requests
 import numpy as np
 import pandas as pd
 #import yfinance as yf
-import yf_clone.yfinance as yf
+
+from utils import price_cache
 
 
 TOMORROW = (datetime.now() + timedelta(1)).date()
@@ -26,7 +27,7 @@ class StockMetricsCalculator:
 
     def _get_data(self):
         data = (
-            yf
+            price_cache
             .download(
                 self.stocks,
                 start=str(self.start),
