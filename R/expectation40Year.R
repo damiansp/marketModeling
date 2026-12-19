@@ -339,7 +339,7 @@ qs <- c(qs, q)
 # 40%/20% out; 50/25% in; Extreme (top/bottom)
 # 20%/10% out; 25/13% in; Near-Extreme (top/bottom)
 f.out <- 0 #
-f.in <- 0.13  # near extr: bottom
+f.in <- 0.25  # near extr: both
 fracs.out <- c(fracs.out, f.out)
 fracs.in <- c(fracs.in, f.in)
 
@@ -359,7 +359,7 @@ qs <- c(qs, q)
 # 20%/10% out; 12/6% in; Extreme (top/bottom)
 # 10/5% out; 6/3% in; Near Extreme (top/bottom)
 f.out <- 0.0 #
-f.in <- 0.12  # extr both
+f.in <- 0.12  # extr bott
 fracs.out <- c(fracs.out, f.out)
 fracs.in <- c(fracs.in, f.in)
 
@@ -369,7 +369,7 @@ qs <- c(qs, q)
 # 10%/5% out; 6/3% in; Extreme (top/bottom)
 # 5%/2% out; 3/1% in; Near Extreme (top/bottom)
 f.out <- 0.0  #
-f.in <- 0.06   # extr top; near bottom
+f.in <- 0.06   # extr top
 fracs.out <- c(fracs.out, f.out)
 fracs.in <- c(fracs.in, f.in)
 
@@ -406,4 +406,5 @@ add.subsequent.fractions <- function(fractions) {
 (pct.invested <- remove.subsequent.fractions(fracs.out))
 (pct.reserves.to.add <- add.subsequent.fractions(fracs.in))
 
-# in 62.69% ($6781) of $10,817
+
+# in 65.31% ($7065) of $10,817

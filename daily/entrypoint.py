@@ -15,38 +15,38 @@ from stock_metrics_calculating import StockMetricsCalculator
 from transacting import TransactionDeterminer
 
 
-MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][1]
+MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][-1]
 
 # Daily inputs:
-FID_VALUE =   278493  # [261288, 317208]
-ET_VALUE =    242104  # [227110, 243467]
+FID_VALUE =   291632  # [261288, 317208]
+ET_VALUE =    243124  # [227110, 243467]
 SCHWAB_VALUE = 34947  # [ 33814,  36901]
-SIM1_VALUE =  204357
-SIM2_VALUE =  173486
-SIM3_VALUE =  154839
-SIM4_VALUE =  213212
-SIM5_VALUE =  213318
-DM_VALUE   =   67811  # [ 53420,  70106] 66989 soy
-BEST_SIM = 5  # update daily
-SECOND_BEST_SIM = 4
-# n weeks needed: 10 / 37 days - shrink 1 if new; expand 2 if same (or 2nd)
+SIM1_VALUE =  204782
+SIM2_VALUE =  187113
+SIM3_VALUE =  163981
+SIM4_VALUE =  213998
+SIM5_VALUE =  234245
+DM_VALUE   =   68169  # [ 53420,  70106] 66989 soy
+BEST_SIM = 4  # update daily
+SECOND_BEST_SIM = 1
+# n weeks needed: 15 / 37 days - shrink 1 if new; expand 2 if same (or 2nd)
 # min 30 days
 #      1st 2nd 3rd
 #      3   2   1     #  points
-# 1 -  1   0   9 wk  #  since other
+# 1 -  1   4  10 wk  #  since other
 # 2 -  0   0   0 wk
 # 3 -  0   0   0 wk
-# 4 -  0  10   0 wk
-# 5 -  9   0   1 wk
+# 4 -  5  10   0 wk
+# 5 -  9   1   5 wk
 '''
 w <- c(3, 2, 1)
-M <- matrix(c(1,0,0,0,9, 0,0,0,10,0, 9,0,0,0,1), nrow=5)
+M <- matrix(c(1,0,0,5,9, 4,0,0,10,1, 10,0,0,0,5), nrow=5)
 M %*% w
 '''
 
 
 #                     mine,   sp,     nas,    dow,    rus
-fracs     = np.array([1.0000, 1.0000, 1.0000, 1.0000, 1.0000])
+fracs     = np.array([1.0000, 1.0000, 1.0000, 1.0000, 0.7217])
 f_weights = np.array([0.3,    0.25,   0.25,   0.1,    0.1])
 #THUMB_FRAC = 0.47  # 1 = no thumb (current min: 50, current max: 88)
 base_frac_in = np.dot(fracs, f_weights)
