@@ -16,6 +16,7 @@ class TransactionDeterminer:
         self.frac_in = frac_in
         self.p_stats0_buy = p_stats0_buy
         self.params = params
+        self.orders = []  # (symbol, q, limit price) for each printed order
 
     @property
     def df(self):
@@ -27,7 +28,7 @@ class TransactionDeterminer:
         self._df[ins] = 1
         self._df.loc[self._df.price < 2, ins] = 0
         self._add_status()
-        self._add_scaled_sharpes()
+        self._add_scaled_sortinos()
         self._get_status_weights()
         sims = [k for k in self.params.keys() if k.startswith('sim')]
         for portfolio in ['et', 'fid', 'schwab', 'dm'] + sims:
@@ -80,17 +81,17 @@ class TransactionDeterminer:
         y = negpos * ((6.32455 * (x - center))**exponent - 5)
         return y                
 
-    def _add_scaled_sharpes(self):
-        lower = self._df.sharpe.quantile(q=0.02)
-        upper = self._df.sharpe.quantile(q=0.98)
-        self._df['sharpe_capped'] = self._df.sharpe.clip(lower, upper)
-        min_capped = self._df.sharpe_capped.min()
-        self._df['sharpe_scaled'] = (self._df.sharpe_capped - min_capped + 1)
+    def _add_scaled_sortinos(self):
+        lower = self._df.sortino.quantile(q=0.02)
+        upper = self._df.sortino.quantile(q=0.98)
+        self._df['sortino_capped'] = self._df.sortino.clip(lower, upper)
+        min_capped = self._df.sortino_capped.min()
+        self._df['sortino_scaled'] = (self._df.sortino_capped - min_capped + 1)
 
     def _get_status_weights(self):
         for portfolio in self.params:
-            self._df[f'{portfolio}_sharpe_adj_status'] = (
-                self._df.sharpe_scaled
+            self._df[f'{portfolio}_sortino_adj_status'] = (
+                self._df.sortino_scaled
                 ** self._df[f'{portfolio}_status_scaled'])
 
     def _get_proportions(self, portfolio):
@@ -102,24 +103,25 @@ class TransactionDeterminer:
             'schwab': 'in_self_managed',
             'dm': 'inFid'
         }.get(portfolio, 'in_self_managed')
-        EXP = float(params['sharpe_scaled_exp'])
-        self._df = self._df[self._df['sharpe_scaled'].notnull()]
-        self._df['sharpe_scaled'] = self._df['sharpe_scaled'].astype('float64')
-        print('\n\nsharpe scaled:')
-        print(self._df['sharpe_scaled'])
-        print(self._df['sharpe_scaled'].dtype)
+        EXP = float(params['sortino_scaled_exp'])
+        self._df = self._df[self._df['sortino_scaled'].notnull()]
+        self._df['sortino_scaled'] = (
+            self._df['sortino_scaled'].astype('float64'))
+        print('\n\nsortino scaled:')
+        print(self._df['sortino_scaled'])
+        print(self._df['sortino_scaled'].dtype)
         print('EXP:', EXP, type(EXP))
         try:
             prop = (
-                (self._df['sharpe_scaled'] ** EXP)
-                * self._df[f'{portfolio}_sharpe_adj_status']
+                (self._df['sortino_scaled'] ** EXP)
+                * self._df[f'{portfolio}_sortino_adj_status']
                 * self._df[in_portfolio]
                 * self._df.currentlyActive)
         except:
             self._df.to_csv('~/Desktop/test.csv', index=True)
             print('Values:')
             check = self._df[
-                ['sharpe_scaled', f'{portfolio}_sharpe_adj_status',
+                ['sortino_scaled', f'{portfolio}_sortino_adj_status',
                  in_portfolio, 'currentlyActive']]
             print(check)
             print(check.dtypes)
@@ -317,6 +319,7 @@ class TransactionDeterminer:
                     f'of {symbol:5s} at ${bid_ask:7,.2f} (Total: '
                     f'${abs(shares) * bid_ask:9,.2f}) '
                     f'Status: {status:+.3f}')
+                self.orders.append((symbol, round(q), bid_ask))
             if abs(trans_total) >= abs(err):
                 return
 

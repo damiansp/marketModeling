@@ -1,10 +1,10 @@
 {
     "stock_watcher": [
-        "A", "AAON", "AAPL", "ABBV", "ABEV", "ABNB", "ABT", "ACGL", "ACN", "ADBE", "ADI", "ADM", "ADP", "ADSK", "ADUS", "AEE", "AEP", "AEO", "AES", "AFL", "AG", "AIG", "AIZ", "AJG", "AKAM", "ALB", "ALGN", "ALL", "ALLE", "AMAT", "AMBA", "AMCR", "AMD", "AME", "AMGN", "AMP", "AMT", "AMZN", "ANET", "ANT", "AON", "AOS", "APA", "APD", "APH", "APO", "APP", "APTV", "ARES", "ASML", "ASST", "ASX", "ATO", "ATZAF", "AU", "AVGO", "AVY", "AWK", "AXON", "AXP", "AZN", "AZO",
+        "A", "AAON", "AAPL", "ABBV", "ABEV", "ABNB", "ABT", "ACGL", "ACN", "ADBE", "ADI", "ADM", "ADP", "ADSK", "ADUS", "AEE", "AEP", "AEO", "AES", "AFL", "AG", "AIG", "AIZ", "AJG", "AKAM", "ALB", "ALGN", "ALL", "ALLE", "AMAT", "AMBA", "AMCR", "AMD", "AME", "AMGN", "AMP", "AMT", "AMZN", "ANET", "ANT", "AON", "AOS", "APA", "APD", "APH", "APO", "APP", "APTV", "ARES", "ASML", "ASST", "ASX", "ATO", "AU", "AVGO", "AVY", "AWK", "AXON", "AXP", "AZN", "AZO",
 
-        "B", "BA", "BABA", "BAC", "BAH", "BALL", "BAX", "BBY", "BCC", "BDX", "BEKE", "BEN", "BG", "BHP", "BIDU", "BIIB", "BK", "BKH", "BKNG", "BKR", "BLD", "BLDR", "BLFS", "BLK", "BMY", "BNDW", "BR", "BRO", "BROS", "BSX", "BTG", "BURL", "BX",  "BXP",  "BYDDY", "BYND", "BYRN",
+        "B", "BA", "BABA", "BAC", "BAH", "BALL", "BAX", "BBY", "BCC", "BDX", "BEKE", "BEN", "BG", "BHP", "BIDU", "BIIB", "BKH", "BKNG", "BKR", "BLDR", "BLFS", "BLK", "BMY", "BNDW", "BR", "BRO", "BROS", "BSX", "BTG", "BURL", "BX",  "BXP",  "BYDDY", "BYND", "BYRN",
 
-        "C", "CAG", "CAH", "CARR", "CART", "CASY", "CAT", "CB", "CBRE", "CCI", "CCL", "CDNS", "CDW", "CEG", "CELH", "CF", "CFG", "CHD", "CHRW", "CHTR", "CHWY", "CI", "CINF", "CL", "CLX", "CMCSA", "CME", "CMG", "CMI", "CMS", "CNC", "CNP", "CNQ", "COF", "COIN", "COO", "COP", "COR", "COST", "CP", "CPAY", "CPB", "CPNG", "CPRT", "CRH", "CRL", "CRM", "CROX", "CRWD", "CSCO", "CSGP", "CSX", "CTAS", "CTRA", "CTSH", "CTVA", "CVCO", "CVNA", "CVS", "CVX",
+        "C", "CAG", "CAH", "CARR", "CART", "CASY", "CAT", "CB", "CBRE", "CCI", "CCL", "CDNS", "CDW", "CEG", "CELH", "CF", "CFG", "CHD", "CHRW", "CHTR", "CHWY", "CI", "CINF", "CL", "CLX", "CMCSA", "CME", "CMG", "CMI", "CMS", "CNC", "CNP", "CNQ", "COF", "COIN", "COO", "COP", "COR", "COST", "CP", "CPAY", "CPB", "CPNG", "CPRT", "CRH", "CRL", "CRM", "CROX", "CRWD", "CSCO", "CSGP", "CSX", "CTAS", "CTSH", "CTVA", "CVCO", "CVNA", "CVS", "CVX",
 
         "D", "DAL", "DASH", "DD", "DDOG", "DE", "DECK", "DELL", "DEO", "DG", "DGX", "DHI", "DHR", "DIS", "DKNG", "DKS", "DLTR", "DOCS", "DOCU", "DOV", "DOW", "DPZ", "DRD", "DRI", "DTE", "DTST", "DUK", "DUOL", "DVA", "DVN", "DXCM",
         "EA", "EBAY", "EC", "ECL", "ED", "EDIT", "EEM", "EIX", "EL", "ELF", "ELV", "EMBJ", "EME", "EMR", "ENPH", "ENSG", "EOG", "EPAM", "EQT", "ERIE", "ES", "ETN", "ETR", "EVRG", "EW", "EWT", "EWY", "EXC", "EXE", "EXPD", "EXPE",
@@ -13,27 +13,27 @@
 
         "GD", "GDDY", "GDX", "GE", "GEHC", "GEN", "GEV", "GFI", "GIL", "GILD", "GIS", "GL", "GLD", "GLW", "GM", "GMED", "GNRC", "GOOG", "GPC", "GPN", "GRAB", "GRMN", "GS", "GSK", "GWW",
 
-        "HAL", "AS", "HBAN", "HCA", "HD", "HDB", "HHH", "HIG", "HII", "HLT", "HMC", "HMY", "HOLX", "HON", "HOOD", "HPE", "HPQ", "HRL", "HSIC", "HSY", "HUBB", "HUM", "HWM",
+        "HAL", "AS", "HBAN", "HCA", "HD", "HDB", "HHH", "HIG", "HII", "HLT", "HMC", "HMY", "HON", "HOOD", "HPE", "HPQ", "HRL", "HSIC", "HSY", "HUBB", "HUM", "HWM",
 
-        "IBIT", "IBKR", "IBM", "IBN", "ICE", "IDXX", "IEFA", "IEX", "IFF", "IHS", "INCY", "INDL", "INFY", "INTC", "INTU", "IONQ", "IOT", "IVV", "IX", "IP", "IQV", "IR", "IRSG", "IT", "ITW", "IVZ",
+        "IBIT", "IBKR", "IBM", "IBN", "ICE", "IDXX", "IEFA", "IEX", "IFF", "IHS", "INCY", "INDL", "INFY", "INTC", "INTU", "IONQ", "IOT", "IVV", "IX", "IP", "IQV", "IR", "IT", "ITW", "IVZ",
 
         "J", "JBHT", "JBL", "JCI", "JD", "JKHY", "JMIA", "JNJ", "JPM", "JPXN",
 
         "KB", "KD", "KDP", "KEY", "KEYS", "KHC", "KKR", "KLAC", "KLAR", "KMB", "KMI", "KNSL", "KO", "KOS", "KR", "KRMD", "KRYS", "KSA", "KTEC", "KVUE",
 
-        "L", "LDOS", "LEN", "LEU", "LFMD", "LGIH", "LH", "LHX", "LI", "LII", "LIN", "LIXT", "LLY", "LMT", "LNT", "LOW", "LPLA", "LRCX", "LULU", "LUV", "LVS", "LW", "LYB", "LYV",
+        "L", "LDOS", "LEN", "LEU", "LFMD", "LGIH", "LH", "LHX", "LI", "LII", "LIN", "LLY", "LMT", "LNT", "LOW", "LPLA", "LRCX", "LULU", "LUV", "LVS", "LW", "LYB", "LYV",
 
-        "MA", "MAR", "MAS", "MASI", "MCD", "MCHP", "MCK", "MCO", "MDLZ", "MDT", "MDXG", "MDY", "MELI", "MET", "META", "MFG", "MGM", "MIY", "MKC", "MLM", "MMM", "MMYT", "MNST", "MO", "MOH", "MOS", "MP", "MPC", "MPWR", "MRK", "MRNA", "MS", "MSCI", "MSFT", "MSI", "MTB", "MTCH", "MTD", "MTDR", "MTSI", "MU", "MUSA",
+        "MA", "MAR", "MAS", "MCD", "MCHP", "MCK", "MCO", "MDLZ", "MDT", "MDXG", "MDY", "MELI", "MET", "META", "MFG", "MGM", "MIY", "MKC", "MLM", "MMM", "MMYT", "MNST", "MO", "MOH", "MOS", "MP", "MPC", "MPWR", "MRK", "MRNA", "MS", "MSCI", "MSFT", "MSI", "MTB", "MTCH", "MTD", "MTDR", "MTSI", "MU", "MUSA",
 
         "NB", "NCLH", "NDAQ", "NDSN", "NEE", "NEM", "NET", "NFLX", "NFTY", "NI", "NICE", "NIO", "NKE", "NLR", "NMR", "NOC", "NOK", "NOW", "NRG", "NSC", "NSIT", "NTAP", "NTES", "NTRS", "NUE", "NVDA", "NVO", "NVR", "NWN", "NWS", "NXPI", "NYT",
 
         "O", "ODFL", "OKE", "OKLO", "OMC", "ON", "ONON", "OPEN", "ORCL", "ORLY", "OTIS", "OXY",
 
-        "PAAS", "PAC", "PANW", "PATH", "PAYC", "PAYX", "PCAR", "PCG", "PCTY", "PDD", "PEG", "PEP", "PFE", "PFG", "PG", "PGR", "PH", "PHM", "PKG", "PLTR", "PM", "PNC", "PNR", "PNW", "PODD", "POOL", "POWW", "PPG", "PPL", "PRI", "PRU", "PSKY", "PSTG", "PTC", "PTON", "PWR", "PYPL",
+        "PAAS", "PAC", "PANW", "PATH", "PAYC", "PAYX", "PCAR", "PCG", "PCTY", "PDD", "PEG", "PEP", "PFE", "PFG", "PG", "PGR", "PH", "PHM", "PKG", "PLTR", "PM", "PNC", "PNR", "PNW", "PODD", "POOL", "POWW", "PPG", "PPL", "PRI", "PRU", "PSKY", "PTC", "PTON", "PWR", "PYPL",
 
         "Q", "QBTS", "QCOM", "QLYS", "QSR", "QTUM",
 
-        "RACE", "RBLX", "RCL", "RDY", "REGN", "RF", "RGC", "RGTI", "RIO", "RIVN", "RJF", "RKLB", "RL", "RMD", "ROK", "ROKU", "ROL", "ROP", "ROST", "RSG", "RTX", "RVLV", "RVYY",
+        "RACE", "RBLX", "RCL", "RDY", "REGN", "RF", "RGC", "RGTI", "RIO", "RIVN", "RJF", "RKLB", "RL", "RMD", "ROK", "ROKU", "ROL", "ROP", "ROST", "RSG", "RTX", "RVLV", 
 
         "SAIA", "SAIC", "SAN", "SAP", "SBAC", "SBSW", "SBUX", "SBUX", "SCCO", "SCHW", "SERV", "SHG", "SHW", "SJM", "SLB", "SLV", "SMCI", "SMCI", "SNA", "SNDK", "SNPS", "SNPS", "SO", "SOLV", "SONY", "SPCX", "SPGI", "SPOT", "SPSC", "SPY", "SRE", "SSL", "STE", "STE", "STLA", "STLD", "STN", "STRL", "STT", "STX", "STZ", "STZ", "SW", "SWK", "SWKS", "SYF", "SYK", "SYK", "SYY",
 

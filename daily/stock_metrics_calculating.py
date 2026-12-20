@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 #import yfinance as yf
 
+from mod_utils import sortino_ratio
 from utils import price_cache
 
 
@@ -68,7 +69,7 @@ class StockMetricsCalculator:
         stock_data.fillna(method='ffill', inplace=True)
         stock_data.fillna(method='bfill', inplace=True)
         daily_returns = self._get_daily_returns(stock_data.AdjClose)
-        sharpe = self._get_sharpe(daily_returns)
+        sortino = self._get_sortino(daily_returns)
         stock_data = self._get_updown_geomean(stock_data, n)
         stock_data = self._get_fair_value(stock_data, n)
         stats = [
@@ -76,7 +77,7 @@ class StockMetricsCalculator:
             stock_data.rsi.tolist()[-1],
             stock_data.resid.tolist()[-1],  # 'fair value'
             stock_data.geomean.tolist()[-1],
-            sharpe
+            sortino
         ] + [stock_data[col].tolist()[-1] for col in direction_cols]
         out.append([stock, *stats])
 
@@ -143,15 +144,13 @@ class StockMetricsCalculator:
         return returns
 
     @staticmethod
-    def _get_sharpe(returns, window=None):
+    def _get_sortino(returns, window=None):
         n = len(returns)
         if window is None:
             window = n
         if len(returns) > window:
             returns = returns[(n - window):n]
-        returns = returns[returns.notnull()]
-        sharpe = (np.sqrt(252) * returns.mean()) / returns.std()
-        return sharpe
+        return sortino_ratio(returns)
 
     @staticmethod
     def _get_updown_geomean(stock_data, n):
@@ -195,14 +194,14 @@ class StockMetricsCalculator:
             data=out,
             columns=[
                 'stock', 'price', 'RSI', 'fair_value_mult', 'geomean',
-                'sharpe'
+                'sortino'
             ] + direction_cols)
         out_df.RSI.fillna(out_df.RSI.median())
         out_df['RSIRev'] = 1 - out_df.RSI
         out_df = out_df[[
             'stock', 'price'
             ] + direction_cols + [
-                'RSI', 'RSIRev', 'fair_value_mult', 'geomean', 'sharpe'
+                'RSI', 'RSIRev', 'fair_value_mult', 'geomean', 'sortino'
             ]]
         out_df.sort_values('stock', inplace=True)
         return out_df
