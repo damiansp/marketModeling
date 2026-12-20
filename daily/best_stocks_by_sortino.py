@@ -11,7 +11,7 @@ import pandas as pd
 sys.path.append('..')
 from utils import price_cache
 
-from mod_utils import red
+from mod_utils import red, sortino_ratio
 
 
 DATA = './data'
@@ -37,27 +37,27 @@ def get_best_stocks(outpath, manual_symbols=None):
 
     # multiprocessing
     manager = mp.Manager()
-    sharpe_list = manager.list()
+    sortino_list = manager.list()
     pool = mp.Pool(N_JOBS)
     for batch in batches:
         pool.apply_async(
             process_batch,
-            args=(sharpe_list, batch, manual_symbols, min_start))
+            args=(sortino_list, batch, manual_symbols, min_start))
     pool.close()
     pool.join()
 
-    sharpes = pd.concat(sharpe_list)
+    sortinos = pd.concat(sortino_list)
     try:
-        sharpes.to_csv(f'{DATA}/full_sharpes_list.csv')
+        sortinos.to_csv(f'{DATA}/full_sortinos_list.csv')
     except:
-        print('Failed to save sharpes:', type(sharpes))
-        print(sharpes)
-    if len(sharpes) > KEEP_N:
-        sharpes.sort_values(ascending=False, inplace=True)
-        sharpes = sharpes.iloc[:KEEP_N]
-    sharpes = pd.DataFrame(sharpes, columns=['sharpe']).sort_index()
-    sharpes.to_csv(outpath)
-    final_candidates = manual_symbols | set(sharpes.index)
+        print('Failed to save sortinos:', type(sortinos))
+        print(sortinos)
+    if len(sortinos) > KEEP_N:
+        sortinos.sort_values(ascending=False, inplace=True)
+        sortinos = sortinos.iloc[:KEEP_N]
+    sortinos = pd.DataFrame(sortinos, columns=['sortino']).sort_index()
+    sortinos.to_csv(outpath)
+    final_candidates = manual_symbols | set(sortinos.index)
     print('Final candidates:', len(final_candidates), 'START:', START)
     n = 0
     attempt = 0
@@ -119,15 +119,15 @@ def get_min_start():
     return min_start
 
 
-def process_batch(sharpes_list, batch, manual_symbols, min_start):
+def process_batch(sortinos_list, batch, manual_symbols, min_start):
     try:
         print(batch[0], end='\r')
         data = download_data(batch)
         if data is not None:
             min_start = adjust_min_date(min_start, data.index)
             data = filter_by_min_date(data, manual_symbols, min_start)
-            sharpes = get_sharpes(data)
-            sharpes_list.append(sharpes)
+            sortinos = get_sortinos(data)
+            sortinos_list.append(sortinos)
     except BaseException as e:
         print(f'Unexpected failure for batch {batch[0]}\n{e}')
 
@@ -224,12 +224,12 @@ def filter_by_min_date(data, manual_symbols, min_date):
     return data
 
 
-def get_sharpes(data):
+def get_sortinos(data):
     out = []
     for stock in list(data):
         returns = get_daily_returns(data[stock])
-        sharpes = get_sharpe(returns)
-        out.append(sharpes)
+        sortinos = get_sortino(returns)
+        out.append(sortinos)
     return pd.Series(out, index=list(data))
     
 
@@ -242,16 +242,14 @@ def get_daily_returns(x):
     return returns
 
 
-def get_sharpe(returns, window=None):
+def get_sortino(returns, window=None):
     n = len(returns)
     if window is None:
         window = n
     if len(returns) > window:
         returns = returns[(n - window):n]
-    returns = returns[~np.isnan(returns)]
-    sharpe = (np.sqrt(252) * returns.mean()) / returns.std()
-    return sharpe
+    return sortino_ratio(returns)
 
 
 if __name__ == '__main__':
-    get_best_stocks('./data/sharpes.csv')
+    get_best_stocks('./data/sortinos.csv')

@@ -8,14 +8,14 @@ import numpy as np
 import pandas as pd
 
 from ask_bid_determination import NextDayMultiplier
-import best_stocks_by_sharpe
+import best_stocks_by_sortino
 from holdings_loading import HoldingsLoader
 from stock_holdings_updating import StockHoldingsUpdater
 from stock_metrics_calculating import StockMetricsCalculator
 from transacting import TransactionDeterminer
 
 
-MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][1]
+MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][-1]
 
 # Daily inputs:
 FID_VALUE =   291632  # [261288, 317208]
@@ -79,85 +79,79 @@ P_STATS0_BUY = {
 # weights: RSI, fair_val_mlt, geom
 PARAMS = {
     'et': {
-        'buy_level': 4.6572,
-        'macd': (64, 96, 72),
-        'max_prop_per_stock': 0.0701,
-        'scaling': {
-            'intercept': -6.0049,
-            'method': 'linear',
-            'slope': -7.3511},
-        'sell_level': 4.1688,
-        'sharpe_scaled_exp': 4.1105,
-        'status_weights': [296.76, 95.165, 1.0]},
+        'buy_level': 3.8464,
+        'macd': (86, 87, 54),
+        'max_prop_per_stock': 0.1151,
+	'scaling': {'center': 0.1943, 'method': 'quadratic', 'negpos': 1},
+	'sell_level': 5.0876,
+        'sortino_scaled_exp': 4.3056,
+        'status_weights': [521.314, 57.019, 1.0]},
     'fid': {
-        'buy_level': 4.5972,
-        'macd': (60, 68, 110),
-        'max_prop_per_stock': 0.0978,
-        'scaling': {'center': 0.2239, 'method': 'quadratic', 'negpos': -1},
-        'sell_level': 5.2716,
-        'sharpe_scaled_exp': 2.5807,
-        'status_weights': [623.073, 771.01, 1.0]},
+        'buy_level': 5.4321,
+        'macd': (74, 102, 94),
+        'max_prop_per_stock': 0.1631,
+        'scaling': {'intercept': 6.3328, 'method': 'linear', 'slope': 5.8923},
+        'sell_level': 4.7481,
+        'sortino_scaled_exp': 4.4049,
+        'status_weights': [968.229, 235.845, 1.0]},
     'schwab': {
         'status_weights': [1, 1, 1.1],
-        'sharpe_scaled_exp': 4.1,
+        'sortino_scaled_exp': 4.1,
         'max_prop_per_stock': 0.01,
         'scaling': {'method': 'tan', 'scaler': 0.6},
         'buy_level': 5,
         'sell_level': 5,
         'macd': (60, 90, 80)},
     'sim1': {
-        'buy_level': 4.6572,
-        'macd': (64, 96, 72),
-        'max_prop_per_stock': 0.0701,
-        'scaling': {
-            'intercept': -6.0049,
-            'method': 'linear',
-            'slope': -7.3511},
-        'sell_level': 4.1688,
-        'sharpe_scaled_exp': 4.1105,
-        'status_weights': [296.76, 95.165, 1.0]},
+        'buy_level': 3.8464,
+        'macd': (86, 87, 54),
+        'max_prop_per_stock': 0.1151,
+        'scaling': {'center': 0.1943, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 5.0876,
+        'sortino_scaled_exp': 4.3056,
+        'status_weights': [521.314, 57.019, 1.0]},
     'sim2': {
-        'buy_level': 4.5972,
-        'macd': (60, 68, 110),
-        'max_prop_per_stock': 0.0978,
-        'scaling': {'center': 0.2239, 'method': 'quadratic', 'negpos': -1},
-        'sell_level': 5.2716,
-        'sharpe_scaled_exp': 2.5807,
-        'status_weights': [623.073, 771.01, 1.0]},
+        'buy_level': 5.4321,
+        'macd': (74, 102, 94),
+        'max_prop_per_stock': 0.1631,
+        'scaling': {'intercept': 6.3328, 'method': 'linear', 'slope': 5.8923},
+        'sell_level': 4.7481,
+        'sortino_scaled_exp': 4.4049,
+        'status_weights': [968.229, 235.845, 1.0]},
     'sim3': {
-        'buy_level': 4.0953,
-        'macd': (59, 96, 67),
-        'max_prop_per_stock': 0.0447,
-        'scaling': {'center': 0.6053, 'method': 'quadratic', 'negpos': 1},
-        'sell_level': 4.5174,
-        'sharpe_scaled_exp': 4.7722,
-        'status_weights': [284.95, 67.154, 1.0]},
+        'buy_level': 4.2472,
+        'macd': (73, 92, 60),
+        'max_prop_per_stock': 0.0814,
+        'scaling': {'center': 0.0156, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 5.3003,
+        'sortino_scaled_exp': 4.0695,
+        'status_weights': [344.405, 28.253, 1.0]},
     'sim4': {
-        'buy_level': 4.7904,
-        'macd': (74, 92, 66),
-        'max_prop_per_stock': 0.0593,
-        'scaling': {
-            'intercept': -7.5164,
-            'method': 'linear',
-            'slope': -7.6877},
-        'sell_level': 4.3911,
-        'sharpe_scaled_exp': 4.2018,
-        'status_weights': [247.757, 131.451, 1.0]},
+        'buy_level': 4.4181,
+        'macd': (74, 81, 48),
+        'max_prop_per_stock': 0.0924,
+        'scaling': {'center': 0.0362, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 5.522,
+        'sortino_scaled_exp': 4.5321,
+        'status_weights': [565.152, 41.433, 1.0]},
     'sim5': {
-        'buy_level': 4.2774,
-        'macd': (50, 67, 128),
-        'max_prop_per_stock': 0.0963,
-        'scaling': {'method': 'tan', 'scaler': 0.5982},
-        'sell_level': 6.0181,
-        'sharpe_scaled_exp': 2.7026,
-        'status_weights': [204.843, 643.946, 1.0]}}
+        'buy_level': 4.2718,
+        'macd': (66, 80, 60),
+        'max_prop_per_stock': 0.1092,
+        'scaling': {
+            'intercept': -2.2194,
+            'method': 'linear',
+            'slope': 8.5449},
+        'sell_level': 5.5297,
+        'sortino_scaled_exp': 4.3962,
+        'status_weights': [170.052, 5.788, 1.0]}}
 
 PARAMS['dm'] = PARAMS['et']
 
 # File paths
 DATA = './data'
 CURRENT_STOCKS = f'{DATA}/current_stocks.json'
-SHARPES = f'{DATA}/sharpes.csv'
+SORTINOS = f'{DATA}/sortinos.csv'
 BEST_STOCKS = f'{DATA}/best_stocks.csv'
 NEXT_DAY_DISTRIBUTIONS = f'{DATA}/next_day_distributions.csv'
 STOCK_METRICS = f'{DATA}/stock_metrics.csv'
@@ -172,8 +166,8 @@ def main(start='beginning'):
     for stock_group in current_stocks.values():
         stock_set |= set(stock_group)
     if start == 'beginning':
-        best_stocks = best_stocks_by_sharpe.get_best_stocks(
-            outpath=SHARPES, manual_symbols=stock_set)
+        best_stocks = best_stocks_by_sortino.get_best_stocks(
+            outpath=SORTINOS, manual_symbols=stock_set)
         best_stocks.to_csv(BEST_STOCKS)
     else:
         best_stocks = pd.read_csv(BEST_STOCKS, index_col=0)
@@ -370,18 +364,22 @@ def update_sim_vals():
     for i in range(2, n_sims):
         # Take 2 mutated from best and 1 mutated from second best
         base = sim1 if i in (2, 3) else sim2
-        sim = {
-            'status_weights': update_status_weights(base['status_weights']),
-            'sharpe_scaled_exp': update_sharpe_scaled_exp(
-                base['sharpe_scaled_exp']),
-            'max_prop_per_stock': update_max_prop_per_stock(
-                base['max_prop_per_stock']),
-            'scaling': update_scaling(base['scaling']),
-            'buy_level': update_level(base['buy_level']),
-            'sell_level': update_level(base['sell_level']),
-            'macd': update_macd(base['macd'])}
-        out[f'sim{i + 1}'] = sim
+        out[f'sim{i + 1}'] = mutate(base)
     pprint(out)
+
+
+def mutate(base: dict) -> dict:
+    """Return a randomly mutated copy of one account's PARAMS entry."""
+    return {
+        'status_weights': update_status_weights(base['status_weights']),
+        'sortino_scaled_exp': update_sortino_scaled_exp(
+            base['sortino_scaled_exp']),
+        'max_prop_per_stock': update_max_prop_per_stock(
+            base['max_prop_per_stock']),
+        'scaling': update_scaling(base['scaling']),
+        'buy_level': update_level(base['buy_level']),
+        'sell_level': update_level(base['sell_level']),
+        'macd': update_macd(base['macd'])}
 
     
 def update_status_weights(current):
@@ -393,12 +391,11 @@ def update_status_weights(current):
     return list(a.round(3))
 
 
-def update_sharpe_scaled_exp(current):
+def update_sortino_scaled_exp(current):
     SD = 0.4
-    #MIN = 1
+    MIN = 1  # below this, Sortino barely (or inversely) affects sizing
     a = current + np.random.normal(scale=SD)
-    #a = max(round(a, 4), MIN)
-    return round(a, 4)
+    return max(round(a, 4), MIN)
 
 
 def update_max_prop_per_stock(current):
@@ -459,17 +456,20 @@ def update_tan_scaling(scaling):
 
 
 def update_level(level):
+    MIN = 1  # near 0 the buy/sell probability slope becomes a step
     factor = np.random.normal(loc=1, scale=0.1)
     level *= factor
-    return round(level, 4)
+    return max(round(level, 4), MIN)
 
 
 def update_macd(macd):
     factor = 0.2
     lower = 1 - factor 
     upper = 1 + factor
-    macd = (int(round(np.random.uniform(lower*m, upper*m))) for m in macd)
-    return tuple(m if m > 0 else 1 for m in macd)
+    fast, slow, signal = (
+        max(int(round(np.random.uniform(lower*m, upper*m))), 1) for m in macd)
+    slow = max(slow, fast + 1)  # MACD needs fast EMA shorter than slow
+    return fast, slow, signal
 
 
 if __name__ == '__main__':
