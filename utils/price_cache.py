@@ -3,12 +3,17 @@
 Each symbol's full daily price history is downloaded at most once per
 calendar day and stored as ``<root>/<YYYY-MM-DD>/<SYMBOL>.pkl``. Folders
 from earlier days are deleted, so prices are refreshed on the next day.
+
+Only finished daily bars are served: on a weekday, a history saved before
+that day's bar was final (``BAR_FINAL``, US/Eastern) is served without
+that day's partial bar, and is downloaded again once the bar is final.
 """
 from collections.abc import Callable, Iterable
-from datetime import date
+from datetime import date, datetime, time
 from pathlib import Path
 import shutil
 import sys
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -19,6 +24,8 @@ import yf_clone.yfinance as yf  # noqa: E402
 
 CACHE_ROOT = REPO_ROOT / 'data' / 'price_cache'
 FIELDS = ['Close', 'High', 'Low', 'Open', 'Volume']
+MARKET_TZ = ZoneInfo('America/New_York')
+BAR_FINAL = time(16, 15)  # Yahoo's daily bar settles shortly after the close
 
 
 class PriceCache:
@@ -28,14 +35,17 @@ class PriceCache:
             self,
             root: Path = CACHE_ROOT,
             today: date | None = None,
-            fetch: Callable[..., pd.DataFrame] = yf.download) -> None:
+            fetch: Callable[..., pd.DataFrame] = yf.download,
+            now: datetime | None = None) -> None:
         """
         Args:
         - root: folder holding one sub-folder of pickles per calendar day
         - today: the date whose cache is used (defaults to today)
         - fetch: the download function, called like ``yf.download``
+        - now: the current time, timezone-aware (defaults to now)
         """
         self.today = today or date.today()
+        self.now = (now or datetime.now(MARKET_TZ)).astimezone(MARKET_TZ)
         self.dir = root / self.today.isoformat()
         self.dir.mkdir(parents=True, exist_ok=True)
         self._fetch = fetch
@@ -43,7 +53,7 @@ class PriceCache:
 
     def missing(self, symbols: Iterable[str]) -> list[str]:
         """Return the symbols that have no cached data for today."""
-        return [s for s in symbols if not self._path(s).exists()]
+        return [s for s in symbols if not self._is_fresh(s)]
 
     def download(
             self,
@@ -60,8 +70,7 @@ class PriceCache:
             [symbols] if isinstance(symbols, str) else sorted(set(symbols)))
         self._download_missing(self.missing(symbols), session)
         cached = {
-            s: pd.read_pickle(self._path(s))
-            for s in symbols if self._path(s).exists()}
+            s: self._read(s) for s in symbols if self._path(s).exists()}
         if not cached:  # same empty shape yf.download gives on failure
             return pd.DataFrame(
                 index=pd.DatetimeIndex([], name='Date'),
@@ -89,6 +98,36 @@ class PriceCache:
             tmp = self._path(symbol).with_suffix('.tmp')
             prices.to_pickle(tmp)
             tmp.replace(self._path(symbol))  # never leave a partial pickle
+
+    def _bar_final_today(self) -> datetime | None:
+        """When today's daily bar is final; None on weekends (no bar)."""
+        if self.now.weekday() >= 5:
+            return None
+        return datetime.combine(self.now.date(), BAR_FINAL, MARKET_TZ)
+
+    def _saved_before_bar_final(self, symbol: str) -> bool:
+        """Whether the cached history may hold today's partial bar."""
+        final = self._bar_final_today()
+        if final is None:
+            return False
+        mtime = self._path(symbol).stat().st_mtime
+        return datetime.fromtimestamp(mtime, MARKET_TZ) < final
+
+    def _is_fresh(self, symbol: str) -> bool:
+        """Cached today, and not missing a bar that has since become final."""
+        if not self._path(symbol).exists():
+            return False
+        final = self._bar_final_today()
+        stale = (final is not None and self.now >= final
+                 and self._saved_before_bar_final(symbol))
+        return not stale
+
+    def _read(self, symbol: str) -> pd.DataFrame:
+        """The cached history, less today's bar if it may be partial."""
+        prices = pd.read_pickle(self._path(symbol))
+        if self._saved_before_bar_final(symbol):
+            prices = prices[prices.index.date != self.now.date()]
+        return prices
 
     def _path(self, symbol: str) -> Path:
         return self.dir / f'{symbol}.pkl'

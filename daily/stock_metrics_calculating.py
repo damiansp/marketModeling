@@ -6,23 +6,26 @@ import numpy as np
 import pandas as pd
 #import yfinance as yf
 
-from mod_utils import sortino_ratio
+from mod_utils import (
+    alert, direction_col, sortino_ratio, true_range_volatility)
 from utils import price_cache
 
 
 TOMORROW = (datetime.now() + timedelta(1)).date()
+DAYS_PER_YEAR = 252
 N_JOBS = 20
 session = requests.Session(impersonate='chrome')
 
 
 class StockMetricsCalculator:
     def __init__(
-            self, stocks, years_of_data, macd_params,
+            self, stocks, years_of_data, macds,
             rsi_window=14, lmb=0.9):
+        '''macds: (fast, slow, signal) params, one direction column each'''
         self.stocks = stocks
         self.start = TOMORROW - timedelta(int(round(years_of_data * 365.25)))
         self.data = self._get_data()
-        self.macd_params = macd_params
+        self.macds = macds
         self.rsi_window = rsi_window
         self.lmb = lmb
 
@@ -58,12 +61,9 @@ class StockMetricsCalculator:
         print('Processing:', stock)
         stock_data = self._get_stock_data(stock)
         n = len(stock_data.AdjClose[stock_data.AdjClose.notnull()])
-        direction_cols = []
-        for acct, macd_params in self.macd_params.items():
-            dir_col = f'{acct}_direction'
-            direction_cols.append(dir_col)
-            stock_data[dir_col] = self._get_macd(
-                stock_data, *macd_params)
+        direction_cols = [direction_col(macd) for macd in self.macds]
+        for dir_col, macd in zip(direction_cols, self.macds):
+            stock_data[dir_col] = self._get_macd(stock_data, *macd)
         stock_data['rsi'] = self._get_rsi(stock_data)
         stock_data.rsi = stock_data.rsi.rank(pct=True)
         stock_data.fillna(method='ffill', inplace=True)
@@ -77,7 +77,11 @@ class StockMetricsCalculator:
             stock_data.rsi.tolist()[-1],
             stock_data.resid.tolist()[-1],  # 'fair value'
             stock_data.geomean.tolist()[-1],
-            sortino
+            sortino,
+            (n - 1) / DAYS_PER_YEAR,  # years of returns behind the Sortino
+            true_range_volatility(
+                stock_data.High, stock_data.Low, stock_data.AdjClose
+            ).tolist()[-1],
         ] + [stock_data[col].tolist()[-1] for col in direction_cols]
         out.append([stock, *stats])
 
@@ -187,24 +191,37 @@ class StockMetricsCalculator:
         return stock_data
 
     def _format_output(self, out):
-        direction_cols = [f'{acct}_direction' for acct in self.macd_params]
+        direction_cols = [direction_col(macd) for macd in self.macds]
         print('out:', out)
         print('dir cols:', len(direction_cols))
         out_df = pd.DataFrame(
             data=out,
             columns=[
                 'stock', 'price', 'RSI', 'fair_value_mult', 'geomean',
-                'sortino'
+                'sortino', 'sortino_years', 'volatility'
             ] + direction_cols)
-        out_df.RSI.fillna(out_df.RSI.median())
+        self._warn_missing_metrics(out_df)
         out_df['RSIRev'] = 1 - out_df.RSI
         out_df = out_df[[
             'stock', 'price'
             ] + direction_cols + [
-                'RSI', 'RSIRev', 'fair_value_mult', 'geomean', 'sortino'
+                'RSI', 'RSIRev', 'fair_value_mult', 'geomean', 'sortino',
+                'sortino_years', 'volatility'
             ]]
         out_df.sort_values('stock', inplace=True)
         return out_df
+
+    @staticmethod
+    def _warn_missing_metrics(out_df: pd.DataFrame) -> None:
+        """Name stocks whose status will be NaN: they get no target, and if
+        held they are never sold. Usually too little price history (e.g. a
+        delisted or acquired symbol)."""
+        status_cols = ['RSI', 'fair_value_mult', 'geomean']
+        missing = out_df.loc[out_df[status_cols].isna().any(axis=1), 'stock']
+        if len(missing):
+            print(alert(
+                f'WARNING: no status for {sorted(missing)}: they will not be '
+                f'bought or sold. Check whether they are still listed.'))
 
 
     
