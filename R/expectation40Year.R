@@ -359,7 +359,7 @@ qs <- c(qs, q)
 # 20%/10% out; 12/6% in; Extreme (top/bottom)
 # 10/5% out; 6/3% in; Near Extreme (top/bottom)
 f.out <- 0.0 #
-f.in <- 0.12  # extr bott
+f.in <- 0.12  # extr top
 fracs.out <- c(fracs.out, f.out)
 fracs.in <- c(fracs.in, f.in)
 
@@ -368,7 +368,7 @@ q <- plot.for.ts(sp.6mos, long=round(0.5*250), proj=F)
 qs <- c(qs, q)
 # 10%/5% out; 6/3% in; Extreme (top/bottom)
 # 5%/2% out; 3/1% in; Near Extreme (top/bottom)
-f.out <- 0.0  #
+f.out <- 0.02  # near extr: bottom
 f.in <- 0.06   # extr top
 fracs.out <- c(fracs.out, f.out)
 fracs.in <- c(fracs.in, f.in)

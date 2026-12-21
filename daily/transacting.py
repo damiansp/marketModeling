@@ -1,9 +1,13 @@
 import numpy as np
+import pandas as pd
 
-from mod_utils import red
+from mod_utils import direction_col, red, trend_col
 
 
 SELL_ALL_AT = 8  # when scales value hist this number, cash out 100%
+# below this much history the status percentiles (RSI, fair value, geomean)
+# are ranked over too few days to mean anything
+MIN_STATUS_YEARS = 1
 
 
 class TransactionDeterminer:
@@ -27,6 +31,7 @@ class TransactionDeterminer:
         ins = ['inEt', 'inFid', 'in_self_managed', 'currentlyActive']
         self._df[ins] = 1
         self._df.loc[self._df.price < 2, ins] = 0
+        self._df.loc[self._df.sortino_years < MIN_STATUS_YEARS, ins] = 0
         self._add_status()
         self._add_scaled_sortinos()
         self._get_status_weights()
@@ -49,6 +54,10 @@ class TransactionDeterminer:
                 'linear': self._scale_linear,
                 'quadratic': self._scale_quadratic
             }[method](x, scaling)
+            # sizing gets only the shape: its level is sortino_scaled_exp
+            self._df[f'{portfolio}_status_shape'] = (
+                self._df[f'{portfolio}_status_scaled']
+                - self._scaling_offset(scaling))
 
     def _get_weighted_harmonic_mean(self, weights, *cols):
         s_w = sum(weights)
@@ -81,18 +90,46 @@ class TransactionDeterminer:
         y = negpos * ((6.32455 * (x - center))**exponent - 5)
         return y                
 
+    @staticmethod
+    def _scaling_offset(scaling: dict) -> float:
+        """The constant term of a scaling: the scaled status where its
+        x-dependent part is 0 (tan has none)."""
+        method = scaling['method']
+        if method == 'linear':
+            return scaling['intercept']
+        if method == 'quadratic':
+            return -5 * scaling['negpos']
+        return 0.
+
     def _add_scaled_sortinos(self):
-        lower = self._df.sortino.quantile(q=0.02)
-        upper = self._df.sortino.quantile(q=0.98)
-        self._df['sortino_capped'] = self._df.sortino.clip(lower, upper)
+        self._df['sortino_shrunk'] = self._shrink_sortinos(
+            self._df.sortino, self._df.sortino_years)
+        lower = self._df.sortino_shrunk.quantile(q=0.02)
+        upper = self._df.sortino_shrunk.quantile(q=0.98)
+        self._df['sortino_capped'] = self._df.sortino_shrunk.clip(
+            lower, upper)
         min_capped = self._df.sortino_capped.min()
         self._df['sortino_scaled'] = (self._df.sortino_capped - min_capped + 1)
+
+    @staticmethod
+    def _shrink_sortinos(sortino: pd.Series, years: pd.Series) -> pd.Series:
+        """Pull each Sortino toward the median by the share of the metrics
+        window its history is missing.
+
+        A Sortino estimated over T years has a standard error of about
+        1/sqrt(T), so a stock with a short history would otherwise get the
+        weight of the best long-history stocks by chance. Stocks with the
+        full window (the longest ``years``) are unchanged.
+        """
+        weight = (years / years.max()).clip(upper=1)
+        median = sortino.median()
+        return median + weight * (sortino - median)
 
     def _get_status_weights(self):
         for portfolio in self.params:
             self._df[f'{portfolio}_sortino_adj_status'] = (
                 self._df.sortino_scaled
-                ** self._df[f'{portfolio}_status_scaled'])
+                ** self._df[f'{portfolio}_status_shape'])
 
     def _get_proportions(self, portfolio):
         print(f'Getting proportions for {portfolio}...')
@@ -157,9 +194,10 @@ class TransactionDeterminer:
         sell_level = self.params[account]['sell_level']
         bid_ask_multiplier = (
             self
-            ._df[['sim1_direction',
+            ._df[[direction_col(self.params[account]['macd']),
                   f'{account}_status_scaled',
-                  f'{account}_diff']]
+                  f'{account}_diff',
+                  'volatility']]
             .apply(
                 lambda row: self._get_bid_ask(
                     row, account, buy_level, sell_level), axis=1))
@@ -182,7 +220,9 @@ class TransactionDeterminer:
             elif q > 0.99:
                 q = 0.99
             try:
-                multiplier = distr.quantile(q=q)
+                # quantile of the move in volatility units, at today's
+                # volatility
+                multiplier = 1 + distr.quantile(q=q) * row.volatility
             except ValueError:
                 multiplier = np.nan
             return multiplier
@@ -201,13 +241,16 @@ class TransactionDeterminer:
 
     def _get_status_distribution(self, row, account):
         symbol = row.name
-        trend = row.sim1_direction
+        macd = self.params[account]['macd']
+        trend = row[direction_col(macd)]
         high_low = 'low' if row[f'{account}_diff'] > 0 else 'high'
         try:
-            distr = self.next_day_distributions.loc[
-                self.next_day_distributions[f'{symbol}_trend'] == trend,
-                f'{symbol}_{high_low}_mult']
-            distr = distr[distr.notnull()]
+            rows = self.next_day_distributions.loc[
+                self.next_day_distributions[trend_col(symbol, macd)] == trend]
+            # next-day move in units of the volatility at the time
+            distr = (rows[f'{symbol}_{high_low}_mult'] - 1) / rows[
+                f'{symbol}_vol']
+            distr = distr[np.isfinite(distr)]
         except KeyError:
             distr = None
         return distr
@@ -225,11 +268,13 @@ class TransactionDeterminer:
         #       0.10   0.10   0.27   0.44   0.61   0.78  0.95
         #       0.20   0.20   0.35   0.50   0.65   0.80  0.95
         #       0.50   0.50   0.59   0.68   0.77   0.86  0.95
-        P_STATUS0 = (
-            P_STATUS0_BUY['buy'] if diff >= 0 else 1 - P_STATUS0_BUY['sell'])
-        level = buy_level if diff >= 0 else sell_level
         MIN_P = 0.03  # p(buy | strong sell sig) or vice versa
         MAX_P = 0.97  # p(buy | strong buy sig)  ...
+        P_STATUS0 = (
+            P_STATUS0_BUY['buy'] if diff >= 0 else 1 - P_STATUS0_BUY['sell'])
+        # outside [MIN_P, MAX_P] the slopes below would change sign
+        P_STATUS0 = min(max(P_STATUS0, MIN_P), MAX_P)
+        level = buy_level if diff >= 0 else sell_level
         # Piecewise linear interpolation: y = mx + b: b = P_STATUS_0
         # rise = P_STATUS0 - MIN if negative status (sell signal)
         # rise = MAX - P_STATUS0 if + status (buy signal)
@@ -262,8 +307,6 @@ class TransactionDeterminer:
         print('Getting transactions...')
         print(f'Total amount: {total_amt:,}')
         self._df['up_down'] = 1 * (self._df[f'{account}_diff'] > 0)
-        self._df['exact_amt'] = (
-            self._df[f'{account}_nshares'] * self._df[f'{account}_bid_ask'])
         err = self._df[f'{account}_diff'].sum()  # optimal amount to buy/sell
         print(
             f'Ideal invested amt: ${invested_amt:,.2f}\n'
@@ -295,11 +338,16 @@ class TransactionDeterminer:
                 self._handle_transactions(account, secondary, 'sell', 'opp')
 
     def _handle_transactions(self, account, err, transaction_type, curr_opp):
-        self._df[f'{account}_q'] = (
-            (
-                (self._df[f'{account}_status_scaled'] / SELL_ALL_AT) ** 2
-            ).clip(lower=0, upper=1)
-            * self._df[f'{account}_nshares'])
+        nshares = self._df[f'{account}_nshares']
+        status = self._df[f'{account}_status_scaled'] / SELL_ALL_AT
+        # fraction of nshares to trade: grows with status that agrees with the
+        # trade's direction (+ for buys, - for sells), 0 if status opposes it
+        frac = (np.sign(nshares) * status * status.abs()).clip(
+            lower=0, upper=1)
+        self._df[f'{account}_q'] = frac * nshares
+        # $ actually ordered: the rounded q shares, not the full nshares
+        self._df['exact_amt'] = (
+            self._df[f'{account}_q'].round() * self._df[f'{account}_bid_ask'])
         self._sort_by_transaction_order(transaction_type, account)
         cum = self._df.exact_amt.cumsum()
         for i, (trans_total, symbol, shares, q, bid_ask, status) in enumerate(

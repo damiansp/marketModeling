@@ -12,10 +12,11 @@ import best_stocks_by_sortino
 from holdings_loading import HoldingsLoader
 from stock_holdings_updating import StockHoldingsUpdater
 from stock_metrics_calculating import StockMetricsCalculator
+from mod_utils import alert, direction_col, trend_col
 from transacting import TransactionDeterminer
 
 
-MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][-1]
+MAIN_START = ['beginning', 'transactions', 'metrics', 'transactions2'][0]
 
 # Daily inputs:
 FID_VALUE =   291632  # [261288, 317208]
@@ -77,23 +78,27 @@ P_STATS0_BUY = {
     'dm':     {'buy': 0.01, 'sell': 0.01}}  # static
 
 # weights: RSI, fair_val_mlt, geom
+# sortino_scaled_exp is the sizing exponent at a status of zero shape: sizing
+# uses status_scaled minus the scaling's constant (linear intercept,
+# quadratic -5 * negpos), so the two no longer overlap. Values converted on
+# 2026-12-20 (old exp + that constant) so sizing is unchanged.
 PARAMS = {
     'et': {
-        'buy_level': 3.8464,
-        'macd': (86, 87, 54),
-        'max_prop_per_stock': 0.1151,
-	'scaling': {'center': 0.1943, 'method': 'quadratic', 'negpos': 1},
-	'sell_level': 5.0876,
-        'sortino_scaled_exp': 4.3056,
-        'status_weights': [521.314, 57.019, 1.0]},
+        'buy_level': 4.1458,
+        'macd': (93, 94, 39),
+        'max_prop_per_stock': 0.0836,
+        'scaling': {'center': 0.7001, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 4.5059,
+        'sortino_scaled_exp': -0.3558,
+        'status_weights': [206.163, 34.801, 1.0]},
     'fid': {
-        'buy_level': 5.4321,
-        'macd': (74, 102, 94),
-        'max_prop_per_stock': 0.1631,
-        'scaling': {'intercept': 6.3328, 'method': 'linear', 'slope': 5.8923},
-        'sell_level': 4.7481,
-        'sortino_scaled_exp': 4.4049,
-        'status_weights': [968.229, 235.845, 1.0]},
+        'buy_level': 4.1756,
+        'macd': (107, 108, 47),
+        'max_prop_per_stock': 0.0882,
+        'scaling': {'center': 0.7383, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 4.6625,
+        'sortino_scaled_exp': -0.3959,
+        'status_weights': [21013.859, 4181.844, 1.0]},
     'schwab': {
         'status_weights': [1, 1, 1.1],
         'sortino_scaled_exp': 4.1,
@@ -103,48 +108,48 @@ PARAMS = {
         'sell_level': 5,
         'macd': (60, 90, 80)},
     'sim1': {
-        'buy_level': 3.8464,
-        'macd': (86, 87, 54),
-        'max_prop_per_stock': 0.1151,
-        'scaling': {'center': 0.1943, 'method': 'quadratic', 'negpos': 1},
-        'sell_level': 5.0876,
-        'sortino_scaled_exp': 4.3056,
-        'status_weights': [521.314, 57.019, 1.0]},
+        'buy_level': 4.1458,
+        'macd': (93, 94, 39),
+        'max_prop_per_stock': 0.0836,
+        'scaling': {'center': 0.7001, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 4.5059,
+        'sortino_scaled_exp': -0.3558,
+        'status_weights': [206.163, 34.801, 1.0]},
     'sim2': {
-        'buy_level': 5.4321,
-        'macd': (74, 102, 94),
-        'max_prop_per_stock': 0.1631,
-        'scaling': {'intercept': 6.3328, 'method': 'linear', 'slope': 5.8923},
-        'sell_level': 4.7481,
-        'sortino_scaled_exp': 4.4049,
-        'status_weights': [968.229, 235.845, 1.0]},
+        'buy_level': 4.1756,
+        'macd': (107, 108, 47),
+        'max_prop_per_stock': 0.0882,
+        'scaling': {'center': 0.7383, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 4.6625,
+        'sortino_scaled_exp': -0.3959,
+        'status_weights': [21013.859, 4181.844, 1.0]},
     'sim3': {
-        'buy_level': 4.2472,
-        'macd': (73, 92, 60),
-        'max_prop_per_stock': 0.0814,
-        'scaling': {'center': 0.0156, 'method': 'quadratic', 'negpos': 1},
-        'sell_level': 5.3003,
-        'sortino_scaled_exp': 4.0695,
-        'status_weights': [344.405, 28.253, 1.0]},
+        'buy_level': 4.6648,
+        'macd': (92, 106, 48),
+        'max_prop_per_stock': 0.0907,
+        'scaling': {'center': 0.5885, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 4.8702,
+        'sortino_scaled_exp': -0.2268,
+        'status_weights': [184.672, 29.168, 1.0]},
     'sim4': {
-        'buy_level': 4.4181,
-        'macd': (74, 81, 48),
-        'max_prop_per_stock': 0.0924,
-        'scaling': {'center': 0.0362, 'method': 'quadratic', 'negpos': 1},
-        'sell_level': 5.522,
-        'sortino_scaled_exp': 4.5321,
-        'status_weights': [565.152, 41.433, 1.0]},
+        'buy_level': 3.9156,
+        'macd': (72, 80, 44),
+        'max_prop_per_stock': 0.1572,
+        'scaling': {'center': 0.7444, 'method': 'quadratic', 'negpos': 1},
+        'sell_level': 5.5817,
+        'sortino_scaled_exp': -0.4836,
+        'status_weights': [328.779, 44.38, 1.0]},
     'sim5': {
-        'buy_level': 4.2718,
-        'macd': (66, 80, 60),
-        'max_prop_per_stock': 0.1092,
+        'buy_level': 4.2878,
+        'macd': (74, 78, 44),
+        'max_prop_per_stock': 0.1536,
         'scaling': {
-            'intercept': -2.2194,
+            'intercept': 6.833,
             'method': 'linear',
-            'slope': 8.5449},
-        'sell_level': 5.5297,
-        'sortino_scaled_exp': 4.3962,
-        'status_weights': [170.052, 5.788, 1.0]}}
+            'slope': -13.6394},
+        'sell_level': 6.0669,
+        'sortino_scaled_exp': -0.8006,
+        'status_weights': [703.234, 29.886, 1.0]}}
 
 PARAMS['dm'] = PARAMS['et']
 
@@ -179,11 +184,14 @@ def main(start='beginning'):
     current_stocks, transactions = update_current_stocks(
         current_stocks, list(best_stocks.columns), transactions)
     print('\n\nBEGINNING COMPLETE\n\n')
-    if start in  ['beginning', 'transactions']:
+    if (start in ['beginning', 'transactions']
+            or lacks_columns(
+                NEXT_DAY_DISTRIBUTIONS, required_next_day_cols())):
         get_next_day_distributions(stock_set)
     next_day_distributions = pd.read_csv(NEXT_DAY_DISTRIBUTIONS)
     print('\n\nTRANSACTIONS COMPLETE\n\n')
-    if start in ['beginning', 'transactions', 'metrics']:
+    if (start in ['beginning', 'transactions', 'metrics']
+            or lacks_columns(STOCK_METRICS, required_metrics_cols())):
         get_stock_metrics(stock_set)
     print('\n\nMETRICS COMPLETE\n\n')
     stock_metrics = pd.read_csv(STOCK_METRICS, index_col=0)
@@ -247,7 +255,10 @@ def get_next_day_distributions(current_stocks):
     stocks = ['^GSPC']
     stocks += list(current_stocks) 
     next_day_distributions = (
-        NextDayMultiplier(sorted(stocks), n_days=NEXT_DAY_DISTRIB_WINDOW)
+        NextDayMultiplier(
+            sorted(stocks),
+            n_days=NEXT_DAY_DISTRIB_WINDOW,
+            macds=account_macds())
         .get_next_day_distributions())
     next_day_distributions.to_csv(NEXT_DAY_DISTRIBUTIONS, index=False)
     print(f'Saved next-day distributions to {NEXT_DAY_DISTRIBUTIONS}')
@@ -256,18 +267,47 @@ def get_next_day_distributions(current_stocks):
 def get_stock_metrics(current_stocks):
     print('Getting stock metrics...')
     stocks = list(current_stocks)
-    macd_params = {}
-    for param in PARAMS:
-        if param.startswith('sim'):
-            macd = PARAMS[param]['macd']
-            macd_params[param] = macd
     metrics = StockMetricsCalculator(
         sorted(stocks),
         years_of_data=10,
-        macd_params=macd_params
+        macds=account_macds()
     ).get_metrics()
     metrics.to_csv(STOCK_METRICS, index=False)
     print('Metrics saved to', STOCK_METRICS)
+
+
+def account_macds() -> list[tuple[int, int, int]]:
+    """The distinct MACD params of all accounts."""
+    return sorted({tuple(params['macd']) for params in PARAMS.values()})
+
+
+def required_next_day_cols() -> list[str]:
+    """Columns the next-day distributions need that older CSVs may lack:
+    the MACD trends and the volatility (checked on ^GSPC, which is always
+    included)."""
+    return ([trend_col('^GSPC', macd) for macd in account_macds()]
+            + ['^GSPC_vol'])
+
+
+def required_metrics_cols() -> list[str]:
+    """Columns the stock metrics need that older CSVs may lack: the MACD
+    directions, the Sortino's history length and the volatility."""
+    return ([direction_col(macd) for macd in account_macds()]
+            + ['sortino_years', 'volatility'])
+
+
+def lacks_columns(path: str, columns: list[str]) -> bool:
+    """True (with a warning) if the CSV at path is missing or lacks any of
+    columns, e.g. after a new 'macd' was pasted into PARAMS, so the stage
+    that writes it must be rerun.
+    """
+    if not os.path.exists(path):
+        missing = columns
+    else:
+        missing = sorted(set(columns) - set(pd.read_csv(path, nrows=0)))
+    if missing:
+        print(alert(f'{path} lacks {missing[:3]}...: rebuilding it'))
+    return bool(missing)
 
 
 def join_metrics_and_transactions(stock_metrics, transactions):
@@ -393,7 +433,9 @@ def update_status_weights(current):
 
 def update_sortino_scaled_exp(current):
     SD = 0.4
-    MIN = 1  # below this, Sortino barely (or inversely) affects sizing
+    # the old floor of 1 less the quadratic offset of 5 (most sims' scaling),
+    # so the converted current values stay inside the searched range
+    MIN = -4
     a = current + np.random.normal(scale=SD)
     return max(round(a, 4), MIN)
 

@@ -1,9 +1,6 @@
 import pandas as pd
 
 
-DECAY = 0.8
-
-
 class StockHoldingsUpdater:
     def __init__(
             self, current_stocks, current_best_stocks, buy_stats):
@@ -32,14 +29,10 @@ class StockHoldingsUpdater:
 
     def _update_lingerers(self):
         print('Updating lingerers...')
-        for stock in self.current_stocks['lingerers']:
-            if self._is_owned(stock):
-                self._decay_holdings(stock)
-            else:
-                if self.current_stocks['lingerers']:
-                    print(f'removing {stock} from lingerers')
-                    self.current_stocks['lingerers'] = (
-                        self.current_stocks['lingerers'].remove(stock))
+        for stock in list(self.current_stocks['lingerers']):
+            if not self._is_owned(stock):
+                print(f'removing {stock} from lingerers')
+                self.current_stocks['lingerers'].remove(stock)
 
     def _is_owned(self, stock):
         if stock not in self.buy_stats.index.tolist():
@@ -48,11 +41,6 @@ class StockHoldingsUpdater:
         i_own = (self.buy_stats.loc[stock, 'owned'] > 0).any()
         dm_owns = (self.buy_stats.loc[stock, 'dm'] > 0).any()
         return i_own or dm_owns
-
-    def _decay_holdings(self, stock):
-        in_accts = ['inEt', 'inFid', 'in_self_managed']
-        self.buy_stats.loc[stock, in_accts] *= DECAY
-        self.buy_stats[in_accts] = self.buy_stats[in_accts].round(2)
 
     def _insert_current_best_stocks(self):
         print('Inserting current best stocks...')
@@ -82,8 +70,7 @@ class StockHoldingsUpdater:
         self.buy_stats.loc[total_in == 0, 'currentlyActive'] = 0
 
     def _move_lingerer_to_best(self, stock):
-        self.current_stocks['lingerers'] = (
-            self.current_stocks['lingerers'].remove(stock))
+        self.current_stocks['lingerers'].remove(stock)
         self.best.append(stock)
         self.buy_stats.loc[stock, 'inFid'] = 0
         self.buy_stats.loc[stock, 'in_self_managed'] = 1.
@@ -92,11 +79,9 @@ class StockHoldingsUpdater:
         for stock in self.old_best:
             if self._is_owned(stock):
                 self.current_stocks['lingerers'].append(stock)
-                self._decay_holdings(stock)
             else:
                 if stock in self.current_stocks['lingerers']:
-                    self.current_stocks['lingerers'] = (
-                        self.current_stocks['lingerers'].remove(stock))
+                    self.current_stocks['lingerers'].remove(stock)
 
     def _clean_current_stocks(self):
         for group, stocks in self.current_stocks.items():
